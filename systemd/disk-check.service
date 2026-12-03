@@ -1,0 +1,6 @@
+[Unit]
+Description=Disk usage and failed unit check
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/disk-check

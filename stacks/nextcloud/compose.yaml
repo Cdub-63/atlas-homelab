@@ -1,0 +1,47 @@
+name: nextcloud
+
+services:
+  db:
+    container_name: nextcloud_db
+    image: postgres:17.12
+    env_file: .env
+    volumes:
+      - /srv/data/appdata/nextcloud/postgres:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    container_name: nextcloud_redis
+    image: valkey/valkey:9.2.1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    container_name: nextcloud
+    image: nextcloud:35.0.3-apache
+    env_file: .env
+    volumes:
+      - /srv/data/appdata/nextcloud/html:/var/www/html
+      - /srv/data/files/nextcloud:/var/www/html/data
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+if ! docker exec -u www-data nextcloud php occ status --output=json 2>/dev/null | grep -q '"installed":true'; then
+  exit 0
+fi
+exec docker exec -u www-data nextcloud php -f /var/www/html/cron.php

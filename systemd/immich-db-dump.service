@@ -1,0 +1,8 @@
+[Unit]
+Description=Immich database dump
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/immich-db-dump

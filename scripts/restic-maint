@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+set -a
+. /etc/restic/b2.env
+set +a
+export RESTIC_CACHE_DIR=/var/cache/restic
+restic prune
+restic check --read-data-subset=5%

@@ -1,0 +1,6 @@
+[Unit]
+Description=Discord notification for failure of %i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/notify-unit-failure %i

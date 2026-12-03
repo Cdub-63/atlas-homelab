@@ -1,0 +1,37 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+dir=/srv/data/backups/nextcloud
+cfg=/srv/data/appdata/nextcloud/html/config/config.php
+mkdir -p "$dir"
+ts=$(date +%Y-%m-%d_%H%M)
+tmp="$dir/.nextcloud-db-$ts.sql.gz.tmp"
+maint=0
+cleanup() {
+  rm -f "$tmp"
+  if [ "$maint" = 1 ]; then
+    docker exec -u www-data nextcloud php occ maintenance:mode --off || true
+  fi
+}
+trap cleanup EXIT
+installed=0
+if [ -f "$cfg" ] && docker exec -u www-data nextcloud php occ status --output=json 2>/dev/null | grep -q '"installed":true'; then
+  installed=1
+fi
+if [ "$installed" = 1 ]; then
+  docker exec -u www-data nextcloud php occ maintenance:mode --on
+  maint=1
+fi
+docker exec nextcloud_db sh -c 'pg_dump --clean --if-exists -U "$POSTGRES_USER" -d "$POSTGRES_DB"' | gzip > "$tmp"
+size=$(stat -c %s "$tmp")
+if [ "$installed" = 1 ] && [ "$size" -lt 10240 ]; then
+  echo "dump too small: $size bytes" >&2
+  exit 1
+fi
+mv "$tmp" "$dir/nextcloud-db-$ts.sql.gz"
+ls -1t "$dir"/nextcloud-db-*.sql.gz | tail -n +8 | xargs -r rm -f
+if [ "$installed" = 1 ]; then
+  install -m 0600 -o root -g root "$cfg" "$dir/config.php"
+else
+  echo "nextcloud not installed yet, skipping config.php copy"
+fi

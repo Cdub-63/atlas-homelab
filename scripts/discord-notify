@@ -1,0 +1,8 @@
+#!/bin/bash
+set -u
+. /etc/atlas-alert/discord.env
+if [ $# -gt 0 ]; then msg="$*"; else msg="$(cat)"; fi
+msg="[atlas] ${msg}"
+msg="${msg:0:1900}"
+payload="$(MSG="$msg" python3 -c 'import json,os;print(json.dumps({"content":os.environ["MSG"]}))')" || exit 1
+curl -fsS -m 10 -H 'Content-Type: application/json' -d "$payload" "$DISCORD_WEBHOOK_URL" -o /dev/null

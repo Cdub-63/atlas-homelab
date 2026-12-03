@@ -1,0 +1,8 @@
+[Unit]
+Description=healthchecks.io heartbeat
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/atlas-alert/healthchecks.env
+ExecStart=/usr/bin/curl -fsS -m 10 --retry 3 -o /dev/null ${HC_HEARTBEAT_URL}

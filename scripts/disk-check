@@ -1,0 +1,33 @@
+#!/bin/bash
+set -u
+THRESHOLD="${THRESHOLD:-85}"
+RECOVER="${RECOVER:-80}"
+S=/var/lib/atlas-alert
+install -d -m 700 "$S"
+now=$(date +%s)
+DAY=86400
+for m in / /srv/data; do
+  use=$(df --output=pcent "$m" | tail -1 | tr -dc 0-9)
+  key=$(echo "$m" | tr / _)
+  f="$S/disk$key"
+  if [ "$use" -ge "$THRESHOLD" ]; then
+    last=$(cat "$f" 2>/dev/null || echo 0)
+    if [ $((now-last)) -ge $DAY ]; then
+      /usr/local/sbin/discord-notify "Disk $m is at ${use}% (threshold ${THRESHOLD}%)" && echo "$now" > "$f"
+    fi
+  elif [ -e "$f" ] && [ "$use" -lt "$RECOVER" ]; then
+    /usr/local/sbin/discord-notify "Disk $m recovered, now at ${use}%" && rm -f "$f"
+  fi
+done
+failed=$(systemctl --failed --no-legend --plain | awk '{print $1}' | sort | tr '\n' ' ')
+f="$S/failed-units"
+if [ -n "$failed" ]; then
+  sig=$(echo "$failed" | sha256sum | cut -d' ' -f1)
+  psig=$(cut -d' ' -f1 "$f" 2>/dev/null || true)
+  plast=$(cut -d' ' -f2 "$f" 2>/dev/null || echo 0)
+  if [ "$sig" != "$psig" ] || [ $((now-plast)) -ge $DAY ]; then
+    /usr/local/sbin/discord-notify "Failed systemd units: $failed" && echo "$sig $now" > "$f"
+  fi
+else
+  rm -f "$f"
+fi

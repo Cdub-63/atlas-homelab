@@ -1,0 +1,10 @@
+[Unit]
+Description=restic prune and check
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/restic-maint
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,19 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:12.4
+    container_name: jellyfin
+    restart: unless-stopped
+    user: 1000:1000
+    group_add:
+      - 993
+      - 44
+    devices:
+      - /dev/dri:/dev/dri
+    volumes:
+      - /srv/data/appdata/jellyfin/config:/config
+      - /srv/data/appdata/jellyfin/cache:/cache
+      - /srv/data/media:/media:ro
+    ports:
+      - 127.0.0.1:8096:8096
+    environment:
+      - JELLYFIN_PublishedServerUrl=https://atlas.<tailnet>.ts.net

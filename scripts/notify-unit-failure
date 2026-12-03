@@ -1,0 +1,4 @@
+#!/bin/bash
+unit="$1"
+logs="$(journalctl -u "$unit" -n 15 --no-pager -o cat 2>&1)"
+printf '%s failed on atlas\n```\n%s\n```' "$unit" "$logs" | /usr/local/sbin/discord-notify

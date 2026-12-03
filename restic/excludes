@@ -1,0 +1,4 @@
+/srv/data/appdata/*/cache
+/srv/data/photos/thumbs
+/srv/data/photos/encoded-video
+/srv/data/files/nextcloud/appdata_*/preview

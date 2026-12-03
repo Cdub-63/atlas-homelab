@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+set -a
+. /etc/restic/b2.env
+set +a
+export RESTIC_CACHE_DIR=/var/cache/restic
+restic backup --files-from /etc/restic/paths --exclude-file /etc/restic/excludes --tag nightly
+restic forget --tag nightly --keep-daily 7 --keep-weekly 4 --keep-monthly 12
